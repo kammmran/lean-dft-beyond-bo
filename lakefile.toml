@@ -1,6 +1,6 @@
 name = "DftBeyondBO"
 version = "0.1.0"
-defaultTargets = ["DftBeyondBO", "DftBeyondBOGaps", "DftBeyondBOPaper"]
+defaultTargets = ["DftBeyondBO", "DftBeyondBOGaps", "DftBeyondBOPaper", "DftBeyondBOModel"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -27,6 +27,9 @@ name = "DftBeyondBOGaps"
 
 [[lean_lib]]
 name = "DftBeyondBOPaper"
+
+[[lean_lib]]
+name = "DftBeyondBOModel"
 
 [[lean_lib]]
 name = "DftBeyondBOPhyslib"

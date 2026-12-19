@@ -9,7 +9,7 @@ Companion code of the essay *"Can Lean prove quantum chemistry?"*.
 
 | | |
 |---|---|
-| **Theorems** | 65, in 4 files (about 1070 lines) |
+| **Theorems** | 71, in 5 files (about 1190 lines) |
 | **Unfinished proofs** | none (no `sorry`) |
 | **Axioms** | only Lean's standard three: `propext`, `Classical.choice`, `Quot.sound` |
 | **Lean / libraries** | Lean `v4.36.0`, Mathlib; Physlib for one file |
@@ -23,9 +23,10 @@ Companion code of the essay *"Can Lean prove quantum chemistry?"*.
 2. [Repository layout](#repository-layout)
 3. [What is proved](#what-is-proved)
 4. [Checks against the literature](#checks-against-the-literature)
-5. [Scope and limitations](#scope-and-limitations)
-6. [Related work](#related-work)
-7. [References](#references)
+5. [A concrete model system](#a-concrete-model-system)
+6. [Scope and limitations](#scope-and-limitations)
+7. [Related work](#related-work)
+8. [References](#references)
 
 ---
 
@@ -38,7 +39,7 @@ Companion code of the essay *"Can Lean prove quantum chemistry?"*.
 git clone https://github.com/kammmran/lean-dft-beyond-bo.git
 cd lean-dft-beyond-bo
 lake exe cache get      # download pre-built Mathlib (saves hours)
-lake build              # DftBeyondBO, DftBeyondBOGaps, DftBeyondBOPaper
+lake build              # DftBeyondBO, DftBeyondBOGaps, DftBeyondBOPaper, DftBeyondBOModel
 lake build DftBeyondBOPhyslib   # optional: the part that needs Physlib
 ```
 
@@ -54,6 +55,7 @@ To see which axioms a theorem uses: `#print axioms DftBeyondBOGaps.plancherel_of
 | [`DftBeyondBO.lean`](DftBeyondBO.lean) | Mathlib | 42 | The lecture notes, section by section |
 | [`DftBeyondBOGaps.lean`](DftBeyondBOGaps.lean) | Mathlib | 11 | Gaps of the first version, closed later |
 | [`DftBeyondBOPaper.lean`](DftBeyondBOPaper.lean) | Mathlib | 8 | Equations of published papers, checked one by one |
+| [`DftBeyondBOModel.lean`](DftBeyondBOModel.lean) | Mathlib | 6 | The paper's model diatomic (Hubbard dimer), solved exactly at the symmetric point |
 | [`DftBeyondBOPhyslib.lean`](DftBeyondBOPhyslib.lean) | Physlib | 4 | Oscillator completeness, Hardy bound, Kato–Rellich |
 
 **Modelling choices.** Electronic degrees of freedom live in an abstract complex Hilbert space `H`; the nuclear
@@ -112,6 +114,22 @@ the cited versions.
 Theorems of the notes that agree with the papers: `conditional_equation` (JSW (22)–(25), AMG (8)),
 `ks_potentials` (FL (34)–(36), DLF (30)–(31)), `levy_two_stage` (FL, before (6)), `gauge_inner_deriv`
 (AMG (11)–(12), opposite sign convention for `θ`).
+
+---
+
+## A concrete model system
+
+`DftBeyondBOModel.lean` formalizes the model diatomic of DLF, Sec. IV, Eq. (64): a Hubbard dimer in the
+two-electron singlet basis, with parameters `U(R)`, `t(R)`, `Δv(R)` depending on the bond length. All results
+hold for every parameter value, hence for every `R` and every parametrization.
+
+| Theorem | Statement |
+|---|---|
+| `hubbardDimer_symm` | the Hamiltonian is symmetric, so BO surfaces exist |
+| `energy_eq` | `⟨x|H|x⟩ = (U−Δv)a² + (U+Δv)c² − 2√2 t b(a+c)` |
+| `hubbardDimer_eigen_sym` | at `Δv = 0`, `(2√2 t, U+s, 2√2 t)` is an eigenvector with `E₀ = (U−s)/2`, `s = √(U²+16t²)` |
+| `hubbardDimer_ground_sym` | `E₀` is the ground-state energy: `⟨x|H|x⟩ ≥ E₀‖x‖²` for every `x` |
+| `siteDensity_sum`, `siteDensity_diff_sym` | site occupations sum to 2 electrons; no charge transfer (`Δn = 0`) at `Δv = 0` |
 
 ---
 
