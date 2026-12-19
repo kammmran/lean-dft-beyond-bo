@@ -295,7 +295,7 @@ theorem conditional_equation (Φ Φ₁ Φ₂ HΦ : E) (χ χ₁ χ₂ M Emol : �
   have key : χ • (HΦ - ((1 / M) * (χ₁ / χ)) • Φ₁ - (1 / (2 * M)) • Φ₂
       - ((1 / (2 * M)) * (χ₂ / χ)) • Φ - Emol • Φ)
       = (-(1 / (2 * M))) • (χ₂ • Φ + (2 : ℝ) • χ₁ • Φ₁ + χ • Φ₂) + χ • HΦ - (Emol * χ) • Φ := by
-    match_scalars <;> field_simp <;> ring
+    match_scalars <;> field_simp
   constructor
   · intro h
     have h0 : χ • (HΦ - ((1 / M) * (χ₁ / χ)) • Φ₁ - (1 / (2 * M)) • Φ₂
@@ -625,5 +625,39 @@ theorem hartree_scaling (n : E → ℝ) (γ : ℝ) (hγ : 0 < γ) :
   field_simp
 
 end Scaling
+
+/-! ## Shared Born–Oppenheimer definitions -/
+
+section BOSystem
+variable {𝒞 H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+/-- A molecule in the Born–Oppenheimer framework: a configuration space `𝒞` of the nuclei,
+an electronic Hilbert space `H`, a family of symmetric electronic Hamiltonians `H_e(R)`,
+the nuclear repulsion `V_NN(R)` and a nuclear mass `M > 0` (1D reduction of the notes). -/
+structure BOSystem (𝒞 H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] where
+  He : 𝒞 → (H →ₗ[ℂ] H)
+  VNN : 𝒞 → ℝ
+  M : ℝ
+  M_pos : 0 < M
+  symm : ∀ R x y, ⟪He R x, y⟫_ℂ = ⟪x, He R y⟫_ℂ
+
+/-- The expectation value of `H_e(R)` is real (so BO energies make sense). -/
+theorem BOSystem.expectation_real (S : BOSystem 𝒞 H) (R : 𝒞) (x : H) :
+    (⟪x, S.He R x⟫_ℂ).im = 0 := by
+  have h : ⟪x, S.He R x⟫_ℂ = (starRingEnd ℂ) ⟪x, S.He R x⟫_ℂ := by
+    rw [inner_conj_symm, S.symm]
+  have := congrArg Complex.im h
+  simp only [Complex.conj_im] at this
+  linarith
+
+/-- Diagonal of the coupled equations for a `BOSystem`: if `Φ_ν` are orthonormal eigenstates of
+`H_e(R)` with energies `E_ν`, projecting `H_e(R) Σ χ_ν Φ_ν` on `Φ_μ` gives `E_μ χ_μ`. -/
+theorem BOSystem.project_energy {ι : Type*} [Fintype ι] [DecidableEq ι] (S : BOSystem 𝒞 H)
+    (R : 𝒞) (Φ : ι → H) (hΦ : Orthonormal ℂ Φ) (E : ι → ℂ)
+    (hE : ∀ ν, S.He R (Φ ν) = E ν • Φ ν) (χ : ι → ℂ) (μ : ι) :
+    ⟪Φ μ, S.He R (∑ ν, χ ν • Φ ν)⟫_ℂ = E μ * χ μ :=
+  DftBeyondBO.project_energy (S.He R) Φ hΦ E hE χ μ
+
+end BOSystem
 
 end DftBeyondBO

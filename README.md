@@ -4,7 +4,14 @@ A Lean 4 + Mathlib formalization of the algebraic and variational steps of the l
 *"Beyond Born–Oppenheimer"* (E. Fromager), from the molecular Schrödinger equation to a Kohn–Sham
 equation beyond Born–Oppenheimer. Companion code of the essay *"Can Lean prove quantum chemistry?"*.
 
-**Status:** 40 theorems, no `sorry`. Everything is in [`DftBeyondBO.lean`](DftBeyondBO.lean).
+**Status:** 57 theorems, no `sorry`, only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+| File | Needs | Content |
+|---|---|---|
+| [`DftBeyondBO.lean`](DftBeyondBO.lean) | Mathlib | the notes, section by section (42 theorems) |
+| [`DftBeyondBOGaps.lean`](DftBeyondBOGaps.lean) | Mathlib | gaps closed later (11 theorems, below) |
+| [`DftBeyondBOPhyslib.lean`](DftBeyondBOPhyslib.lean) | Physlib | oscillator completeness, Hardy bound, Kato–Rellich (4 theorems) |
+
 Electronic degrees of freedom are abstract Hilbert spaces; functions of coordinates are on finite grids,
 except where measure theory is used explicitly (Fubini normalization, Hartree scaling).
 
@@ -21,8 +28,27 @@ except where measure theory is used explicitly (Fubini normalization, Hartree sc
 | Slater determinants | `det[φ_k(x_i)]` is an eigenfunction of `Σ_i h_i` |
 | Exact constraints | Hartree scaling, one-electron self-interaction freedom, `δE_H/δn = v_H` |
 
-**Not done:** `L²` completeness of oscillator eigenfunctions, continuum functional derivatives of `E_xc`,
-Lieb–Oxford-type bounds, Coulomb Hamiltonians as self-adjoint operators, existence of ground states.
+## Gaps closed in `DftBeyondBOGaps` / `DftBeyondBOPhyslib`
+
+| Gap | Result |
+|---|---|
+| Plancherel for `L¹∩L²` (missing in Mathlib/Physlib) | `plancherel_of_integrable`, via `fourier_toLp_ae_eq` |
+| `L²` completeness of oscillator eigenfunctions | `harmonicOscillator_completeness`: Physlib's theorem with its Plancherel hypothesis discharged |
+| BO limit with `M`-dependent `χ` | `bo_coupling_gaussian`: `(1/M)χ'/χ = -√(k/M) R → 0`, i.e. `O(M^{-1/2})` |
+| Ground-state existence (finite dimension) | `ground_state_exists`: eigenvalue = min of the Rayleigh quotient |
+| Continuum Hartree derivative | `hartree_hasFDerivAt`: Fréchet derivative of `½B(n,n)` is `B(n,·)` for any bounded symmetric `B` |
+| Exact factorization at nodes of `χ` | `exact_factorization_global`, `exact_factorization_node` |
+| Coulomb self-adjointness | `spaceD_essentiallySelfAdjoint_of_relBound` (Kato–Rellich, conditional) |
+
+**Still not done** (and why):
+* Self-adjointness of Coulomb Hamiltonians: needs essential self-adjointness of `-Δ` on Schwartz functions
+  (not in Physlib) and the relative bound of `1/|x|` (open Physlib PR #2387). Many-body Kato: nothing yet.
+* Existence of ground states for real molecules (Zhislin/HVZ): no min-max or essential-spectrum theory in Lean.
+* Lieb–Oxford bound: needs Onsager's lemma and Newton's theorem for radial charges (not in Mathlib).
+* Functional derivative of `E_xc`: the exact Lieb functional is nowhere Gâteaux differentiable
+  (Lammert 2007), so the statement is false as usually written; only subgradients or Moreau–Yosida
+  regularized versions (Kvaal et al. 2014) can be proved.
+* Hohenberg–Kohn in the continuum: needs unique continuation (Garrigue 2018).
 A formal statement proves that conclusions follow from assumptions; it does not prove that the assumptions
 describe real molecules.
 
@@ -39,9 +65,9 @@ lake build
 ```
 
 The first load of Mathlib takes about two minutes. Lean version: see [`lean-toolchain`](lean-toolchain)
-(`v4.36.0`), Mathlib pinned in `lake-manifest.json`.
+(`v4.36.0`), Mathlib and Physlib pinned in `lake-manifest.json`. Only `DftBeyondBOPhyslib` needs Physlib.
 
-To check a single file: `lake env lean DftBeyondBO.lean`.
+To check a single file: `lake env lean DftBeyondBO.lean`. To build the Physlib part: `lake build DftBeyondBOPhyslib`.
 
 ## Licence
 

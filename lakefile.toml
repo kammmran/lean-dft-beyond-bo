@@ -1,6 +1,6 @@
 name = "DftBeyondBO"
 version = "0.1.0"
-defaultTargets = ["DftBeyondBO"]
+defaultTargets = ["DftBeyondBO", "DftBeyondBOGaps"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -10,8 +10,20 @@ maxSynthPendingDepth = 3
 
 [[require]]
 name = "mathlib"
-scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.36.0"
+
+# Optional second library (DftBeyondBOPhyslib) builds on Physlib (Kato-Rellich, Hardy inequality, hydrogen).
+[[require]]
+name = "Physlib"
+git = "https://github.com/leanprover-community/physlib.git"
+rev = "03270954a7a16e80d0dbfba187a356c941bddad2"
 
 [[lean_lib]]
 name = "DftBeyondBO"
+
+[[lean_lib]]
+name = "DftBeyondBOGaps"
+
+[[lean_lib]]
+name = "DftBeyondBOPhyslib"
